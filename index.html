@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دفتر صيانة السيارة</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#007bff">
+    <link rel="manifest" href="data:application/manifest+json;base64,eyJpY29ucyI6W3sic3JjIjoiaHR0cHM6Ly9nb29nbGUuY29tL2ZhdmVpY29uLnVybD9zaXplPTE5MiIsImlkIjoiY2FyX2ljb24iLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJzcmMiOiJodHRwczovL2dvb2dsZS5jb20vZmF2ZWljb24udXJsP3NpemU9NTEyIiwiaWQiOiJjYXJfaWNvbl81MTIiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dLCJuYW1lIjoiXHUwNjRkXHUwNjM0XHUwNjQxXHUwNjQ0XHUwNjM3XHUwNjQxXHUwNjQ2XHUwNjI3IFx1MDYzN1x1MDYyYVx1MDYyOVx1MDY0NCIsImJhY2tncm91bmRfY29sb3IiOiIjZmZmZmZmIiwidGhlbWVfY29sb3IiOiIjMDA3YmZmIiwic2hvcnRfbmFtZSI6Ilx1MDY0N1x1MDYyN1x1MDY0NFx1MDYzNFx1MDYyNyIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwic3RhcnRfdXJsIjoiLi9pbmRleC5odG1sIn0=">
+
+    <style>
+        body { font-family: Tahoma, sans-serif; padding: 20px; background-color: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #007bff; text-align: center; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input, select, button { width: 100%; padding: 10px; margin-top: 5px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background-color: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #218838; }
+        
+        .record-group { margin-top: 20px; padding-top: 10px; border-top: 2px solid #ddd; }
+        .record-group h3 { color: #007bff; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+        
+        /* تنسيق الجدول */
+        .maintenance-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .maintenance-table th, .maintenance-table td { 
+            border: 1px solid #ddd; 
+            padding: 8px; 
+            text-align: center;
+        }
+        .maintenance-table th { 
+            background-color: #f2f2f2; 
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        /* تمييز آخر سجل (الصف الأول في الجدول) */
+        .maintenance-table tbody tr:first-child { 
+            background-color: #e6ffe6; 
+            font-weight: bold;
+        }
+        
+        .due-mileage { color: #007bff; }
+        .km-remaining { color: #cc3300; }
+        .cost-col { color: #218838; font-weight: bold; }
+        
+        .delete-btn { background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-top: 0; display: inline-block; width: auto; font-size: 13px;}
+        .delete-btn:hover { background-color: #c82333; }
+        #oilOptions { margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>دفتر صيانة السيارة</h1>
+
+        <h2>تسجيل صيانة جديدة</h2>
+        
+        <label for="serviceType">نوع الصيانة:</label>
+        <select id="serviceType" onchange="toggleOilOptions()">
+            <option value="زيت المحرك">زيت المحرك</option>
+            <option value="فلتر الزيت">فلتر الزيت</option>
+            <option value="فلتر الهواء">فلتر الهواء</option>
+            <option value="زيت ناقل الحركة">زيت ناقل الحركة</option>
+            <option value="سير الكاتينة">سير الكاتينة (Timing Belt)</option>
+            <option value="أخرى">أخرى</option>
+        </select>
+
+        <div id="oilOptions" style="display: none;">
+            <label for="oilTypeInterval">نوع زيت المحرك (مدة الكيلومترات):</label>
+            <select id="oilTypeInterval">
+                <option value="3000">زيت 3,000 كم</option>
+                <option value="5000">زيت 5,000 كم</option>
+                <option value="10000">زيت 10,000 كم</option>
+                <option value="15000">زيت 15,000 كم</option>
+            </select>
+        </div>
+        
+        <label for="serviceDate">تاريخ الصيانة الفعلي:</label>
+        <input type="date" id="serviceDate" value="" required> 
+        
+        <label for="currentMileage">قراءة العداد الحالية (كم):</label>
+        <input type="number" id="currentMileage" required>
+
+        <label for="nextDueMileage">قراءة العداد المستهدفة للغيار التالي (كم):</label>
+        <input type="number" id="nextDueMileage" placeholder="مثال: 150000" required>
+        
+        <label for="cost">التكلفة (اختياري - بالعملة المحلية):</label>
+        <input type="number" id="cost" placeholder="مثال: 550">
+        
+        <button onclick="saveRecord()">حفظ السجل وتعيين الموعد التالي</button>
+
+        <hr>
+
+        <h2>سجلات الصيانة والمواعيد القادمة</h2>
+        <div id="recordsList">
+            <p style="text-align: center; color: #6c757d;">لا توجد سجلات حالياً.</p>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'carMaintenanceRecordsV3'; 
+        
+        // ===================================
+        // دوال الإدخال والتحديث
+        // ===================================
+        function toggleOilOptions() {
+            const serviceType = document.getElementById('serviceType').value;
+            const oilOptionsDiv = document.getElementById('oilOptions');
+            if (serviceType === 'زيت المحرك') {
+                oilOptionsDiv.style.display = 'block';
+                
+                const currentMileage = parseInt(document.getElementById('currentMileage').value) || 0;
+                const oilInterval = parseInt(document.getElementById('oilTypeInterval').value);
+                if (currentMileage > 0) {
+                     document.getElementById('nextDueMileage').value = currentMileage + oilInterval;
+                }
+            } else {
+                oilOptionsDiv.style.display = 'none';
+            }
+        }
+        
+        document.getElementById('serviceType').onchange = toggleOilOptions;
+        document.getElementById('oilTypeInterval').onchange = function() {
+            const currentMileage = parseInt(document.getElementById('currentMileage').value) || 0;
+            const oilInterval = parseInt(this.value);
+            if (currentMileage > 0) {
+                 document.getElementById('nextDueMileage').value = currentMileage + oilInterval;
+            }
+        };
+
+        window.onload = function() {
+            document.getElementById('serviceDate').valueAsDate = new Date();
+            loadRecords();
+        };
+
+        function deleteRecord(globalIndex) {
+            if (!confirm("هل أنت متأكد من حذف هذا السجل؟")) {
+                return;
+            }
+
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            
+            records.splice(globalIndex, 1);
+            
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            
+            loadRecords();
+            alert('تم حذف السجل بنجاح.');
+        }
+
+        function loadRecords() {
+            const allRecords = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const recordsList = document.getElementById('recordsList');
+            recordsList.innerHTML = '';
+            
+            if (allRecords.length === 0) {
+                recordsList.innerHTML = '<p style="text-align: center; color: #6c757d;">لا توجد سجلات حالياً.</p>';
+                return;
+            }
+            
+            allRecords.sort((a, b) => b.dateOfService - a.dateOfService);
+
+            const groupedRecords = {};
+            allRecords.forEach(record => {
+                const type = record.serviceType;
+                if (!groupedRecords[type]) {
+                    groupedRecords[type] = [];
+                }
+                groupedRecords[type].push(record);
+            });
+
+            let globalIndex = 0; 
+
+            for (const type in groupedRecords) {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'record-group';
+                
+                let serviceTitle = type;
+                if (type === 'زيت المحرك' && groupedRecords[type][0].oilInterval) {
+                     serviceTitle += ` (${groupedRecords[type][0].oilInterval.toLocaleString()} كم)`;
+                }
+                groupDiv.innerHTML = `<h3>${serviceTitle}</h3>`;
+
+                const table = document.createElement('table');
+                table.className = 'maintenance-table';
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>تاريخ الصيانة</th>
+                            <th>قراءة العداد</th>
+                            <th>عداد الغيار التالي</th>
+                            <th>متبقي (كم)</th>
+                            <th>التكلفة</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                `;
+                const tbody = table.querySelector('tbody');
+
+
+                groupedRecords[type].forEach((record) => {
+                    const dateOfService = new Date(record.dateOfService);
+                    
+                    const targetMileage = record.nextDueMileage;
+                    const currentMileage = record.currentMileage;
+                    const kmDifference = targetMileage - currentMileage;
+                    
+                    const costText = record.cost && record.cost > 0 ? `${record.cost.toLocaleString()} ج` : '-';
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${dateOfService.toLocaleDateString('ar-EG')}</td>
+                        <td>${record.currentMileage.toLocaleString()} كم</td>
+                        <td class="due-mileage">${record.nextDueMileage.toLocaleString()} كم</td>
+                        <td class="km-remaining">${kmDifference.toLocaleString()} كم</td>
+                        <td class="cost-col">${costText}</td>
+                        <td><button class="delete-btn" onclick="deleteRecord(${globalIndex})">حذف</button></td>
+                    `;
+                    tbody.appendChild(row);
+                    
+                    globalIndex++; 
+                });
+
+                groupDiv.appendChild(table);
+                recordsList.appendChild(groupDiv);
+            }
+        }
+
+        function saveRecord() {
+            const serviceType = document.getElementById('serviceType').value;
+            const serviceDateInput = document.getElementById('serviceDate').value;
+            const currentMileage = parseInt(document.getElementById('currentMileage').value);
+            const nextDueMileage = parseInt(document.getElementById('nextDueMileage').value);
+            const cost = parseFloat(document.getElementById('cost').value) || 0; 
+
+            if (!serviceDateInput || !currentMileage || !nextDueMileage) {
+                alert('الرجاء إدخال بيانات التاريخ والعداد الحالية والمستهدفة.');
+                return;
+            }
+            
+            if (nextDueMileage <= currentMileage) {
+                alert('العداد المستهدف يجب أن يكون أكبر من العداد الحالي.');
+                return;
+            }
+            
+            let oilInterval = null;
+            if (serviceType === 'زيت المحرك') {
+                oilInterval = parseInt(document.getElementById('oilTypeInterval').value);
+            }
+
+            const dateOfService = new Date(serviceDateInput).getTime();
+
+            const newRecord = {
+                serviceType: serviceType,
+                oilInterval: oilInterval,
+                dateOfService: dateOfService,
+                currentMileage: currentMileage,
+                nextDueMileage: nextDueMileage,
+                cost: cost 
+            };
+
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            records.push(newRecord);
+            
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+            alert('تم حفظ السجل بنجاح.');
+            
+            document.getElementById('currentMileage').value = '';
+            document.getElementById('nextDueMileage').value = '';
+            document.getElementById('cost').value = '';
+            
+            loadRecords();
+        }
+    </script>
+</body>
+</html>
